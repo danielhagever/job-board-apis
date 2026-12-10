@@ -30,10 +30,17 @@ ORACLE = ("https://ejwl.fa.us2.oraclecloud.com/hcmRestApi/resources/latest/"
           "recruitingCEJobRequisitions?onlyData=true&expand=requisitionList.secondaryLocations"
           "&finder=findReqs;siteNumber=CX,limit={limit},offset={offset},sortBy=POSTING_DATES_DESC")
 ADP = "https://myjobs.adp.com/public/staffing/v1"
-# Hosts measured to refuse cloud addresses while answering a home connection:
-# careers.rtx.com gave a GitHub Actions runner 403 on 2026-10-25 and a residential
-# line 100 rows the same hour. In CI a 403 from these is a skip, not a failure.
-CLOUD_BLOCKED = {"Phenom", "Phenom window"}
+# Hosts measured to refuse cloud addresses while answering a home connection,
+# with the answer they give the cloud: careers.rtx.com gave a GitHub Actions
+# runner 403 on 2026-10-25 and a residential line 100 rows the same hour;
+# nvidia's Workday gave a runner 429 on all four checks on 2026-12-10 and a
+# home line passed all four fifteen minutes later. In CI that answer from
+# these is a skip, not a failure; any other failure still fails.
+CLOUD_BLOCKED = {
+    "Phenom": "HTTP 403", "Phenom window": "HTTP 403",
+    "Workday": "HTTP 429", "Workday limit": "answered 429",
+    "Workday total": "HTTP 429", "Workday wrap": "HTTP 429",
+}
 
 
 def fetch(url, body=None, headers=None):
@@ -342,8 +349,9 @@ def main():
         try:
             print(f"PASS  {name:16} {check()}")
         except Exception as e:  # report every failure and keep going
-            if in_ci and name in CLOUD_BLOCKED and "HTTP 403" in str(e):
-                print(f"SKIP  {name:16} 403 to a cloud address; answers from a home connection")
+            if in_ci and name in CLOUD_BLOCKED and CLOUD_BLOCKED[name] in str(e):
+                code = CLOUD_BLOCKED[name].split()[-1]
+                print(f"SKIP  {name:16} {code} to a cloud address; answers from a home connection")
                 skipped += 1
                 continue
             failed += 1
