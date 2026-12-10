@@ -115,8 +115,12 @@ def workday_wrap():
     first = get_json(WORKDAY, {"limit": 20, "offset": 0, "searchText": "", "appliedFacets": {}})
     time.sleep(1)
     past = get_json(WORKDAY, {"limit": 20, "offset": 2000, "searchText": "", "appliedFacets": {}})
-    a = [j["externalPath"] for j in first["jobPostings"]]
-    b = [j["externalPath"] for j in past["jobPostings"]]
+    # A posting can be a stub with only bulletFields (nvidia, one in every page
+    # of twenty on 2026-12-10), so the whole posting stands in for its path.
+    def key(j):
+        return j.get("externalPath") or json.dumps(j, sort_keys=True)
+    a = [key(j) for j in first["jobPostings"]]
+    b = [key(j) for j in past["jobPostings"]]
     assert b and a == b, "offset 2000 no longer repeats page one"
     return "offset 2000 answers page one again"
 
