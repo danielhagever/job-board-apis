@@ -548,6 +548,8 @@ Longer write-ups:
 [every open job from any company, by name or domain](https://dev.to/glitchbound/company-career-page-scraper-every-open-job-from-any-company-by-name-or-domain-ede) ·
 [searching every Greenhouse, Ashby and Workable board at once](https://dev.to/glitchbound/search-every-greenhouse-ashby-and-workable-job-board-at-once-without-a-company-list-o96)
 
+Other hosted options: [Firecrawl](https://www.firecrawl.dev/) is a data connector for AI agents that can scrape career pages without a public JSON endpoint, and [Firecrawl Alexandria](https://alexandria.firecrawl.dev/) is an API aggregator that puts job and company data providers for AI agents behind one Firecrawl API key.
+
 Found an endpoint that moved, or a system that is missing? Open an issue or a pull
 request.
 
